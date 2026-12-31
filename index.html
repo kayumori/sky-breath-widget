@@ -14,6 +14,9 @@
 .sk .b i::before{content:"";display:block;height:100%;width:var(--w);background:#fff;border-radius:99px}
 .sk .q{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-weight:400;font-size:clamp(17px,min(5.4cqw,11cqh),38px);line-height:1.75;letter-spacing:.07em;padding:0 5cqw}
 .sk .h{font-size:clamp(14px,min(4cqw,7.6cqh),24px);font-weight:400;letter-spacing:.16em;text-indent:.16em}
+
+.sk .n{font-size:24cqmin;line-height:1;font-weight:200;font-variant-numeric:tabular-nums;animation:sk-n 1s ease both}
+@keyframes sk-n{0%{opacity:0;transform:scale(1.18)}22%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:scale(.94)}}
 </style></head><body><div id="w"></div><script>const SKY=(()=>{
 const WD="日月火水木金土";
 const PAL={night:["#050a1e","#12285f","#3d66b8","#8c7bd0"],morning:["#2b568f","#6295cf","#eeb0bb","#e9eef8"],day:["#0d4a9e","#2b7cd3","#9fd0f4","#eaf5fd"],evening:["#2a2365","#84407f","#e87468","#f3aca3"]};
@@ -42,7 +45,9 @@ const left=Math.max(0,Math.ceil((new Date(y+1,0,1)-n)/6e4));$(".l").textContent=
 const say=async(html,cls)=>{const e=$('[data-s="say"]');if(e.classList.contains("on")){e.classList.remove("on");await wait(900)}e.innerHTML='<div class="'+cls+'">'+html+"</div>";e.offsetHeight;show("say")};
 const breathe=(to,sec)=>{brF=br;brT=to;brS=performance.now();brD=sec*1000};
 let token=0,next=Infinity,seen=0,inView=false;
-async function ritual(){const my=++token,ok=()=>my===token;busy=true;next=performance.now()+GAP;glowTo=1;br=brF=brT=0;
+async function ritual(count){const my=++token,ok=()=>my===token;busy=true;next=performance.now()+GAP;glowTo=1;br=brF=brT=0;
+if(count===true){const e=$('[data-s="say"]');e.style.transition="none";for(const k of [3,2,1]){e.innerHTML='<div class="n">'+k+"</div>";show("say");await wait(1000);if(!ok()){e.style.transition="";return}}e.innerHTML="";e.classList.remove("on");e.offsetHeight;e.style.transition=""}
+
 for(let i=0;i<3&&ok();i++){await say("吸って","h");if(!ok())return;breathe(1,4);await wait(3700);if(!ok())return;await say("吐いて","h");if(!ok())return;breathe(0,6);await wait(5400)}
 if(!ok())return;glowTo=0;await say("今年、やりたいことを<br>思い浮かべてください","q");await wait(8000);if(!ok())return;await say("声に出して、唱えましょう","q");await wait(12000);if(!ok())return;end()}
 function end(){token++;busy=false;glowTo=0;breathe(0,1.5);show("clock");last=performance.now()}
@@ -58,7 +63,7 @@ glow+=(glowTo-glow)*Math.min(1,dt*1.3);const k=Math.max(0,Math.min(1,(ms-brS)/br
 const tg=PAL[o.pal||palOf(now().getHours())].map(hex);cur=cur?cur.map((c,i)=>c.map((v,j)=>v+(tg[i][j]-v)*Math.min(1,dt*.5))):tg;
 gl.uniform2f(u.r,W,H);gl.uniform1f(u.t,still?20:t0+ms/1000);gl.uniform1f(u.b,o.hold==="breath"?(o.b==null?.7:o.b):br);gl.uniform1f(u.g,o.hold==="breath"?1:glow);cur.forEach((c,i)=>gl.uniform3fv(u.c[i],c));gl.drawArrays(gl.TRIANGLES,0,3)};requestAnimationFrame(draw)}
 text();if(o.hold==="bar")show("bar");else if(o.hold==="breath")say("吸って","h");else if(o.hold)show("clock");else{new IntersectionObserver(e=>{inView=e[e.length-1].intersectionRatio>=.3},{threshold:[0,.3,.6]}).observe(el);
-const beat=()=>{requestAnimationFrame(beat);if(!inView||document.hidden)return;const n=performance.now();if(!seen||n-seen>1e4)ritual();seen=n};requestAnimationFrame(beat);setTimeout(()=>{if(!scene)show("clock")},3000)}
+const beat=()=>{requestAnimationFrame(beat);if(!inView||document.hidden)return;const n=performance.now();if(!seen||n-seen>1e4)ritual(true);seen=n};requestAnimationFrame(beat);setTimeout(()=>{if(!scene)show("clock")},3000)}
 setInterval(tick,500);return{ritual,end}}
 return{mount}})();
 
