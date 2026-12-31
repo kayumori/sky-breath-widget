@@ -46,7 +46,7 @@ const say=async(html,cls)=>{const e=$('[data-s="say"]');if(e.classList.contains(
 const breathe=(to,sec)=>{brF=br;brT=to;brS=performance.now();brD=sec*1000};
 let token=0,next=Infinity,seen=0,inView=false;
 async function ritual(count){const my=++token,ok=()=>my===token;busy=true;next=performance.now()+GAP;glowTo=1;br=brF=brT=0;
-if(count===true){const e=$('[data-s="say"]');e.style.transition="none";for(const k of [3,2,1]){e.innerHTML='<div class="n">'+k+"</div>";show("say");await wait(1000);if(!ok()){e.style.transition="";return}}e.innerHTML="";e.classList.remove("on");e.offsetHeight;e.style.transition=""}
+if(count===true){glowTo=0;await say("心を落ち着けて、<br>ゆっくり息を整えましょう","q");await wait(4600);if(!ok())return;glowTo=1;$('[data-s="say"]').classList.remove("on");await wait(1000);if(!ok())return;const e=$('[data-s="say"]');e.style.transition="none";for(const k of [3,2,1]){e.innerHTML='<div class="n">'+k+"</div>";show("say");await wait(1000);if(!ok()){e.style.transition="";return}}e.innerHTML="";e.classList.remove("on");e.offsetHeight;e.style.transition=""}
 
 for(let i=0;i<3&&ok();i++){await say("吸って","h");if(!ok())return;breathe(1,4);await wait(3700);if(!ok())return;await say("吐いて","h");if(!ok())return;breathe(0,6);await wait(5400)}
 if(!ok())return;glowTo=0;await say("今年、やりたいことを<br>思い浮かべてください","q");await wait(8000);if(!ok())return;await say("声に出して、唱えましょう","q");await wait(12000);if(!ok())return;end()}
