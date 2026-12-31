@@ -15,7 +15,7 @@
 .sk .q{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-weight:400;font-size:clamp(17px,min(5.4cqw,11cqh),38px);line-height:1.75;letter-spacing:.07em;padding:0 5cqw}
 .sk .h{font-size:clamp(14px,min(4cqw,7.6cqh),24px);font-weight:400;letter-spacing:.16em;text-indent:.16em}
 </style></head><body><div id="w"></div><script>const SKY=(()=>{
-const WD="日月火水木金土",AF=["私は、やりたいことをやる。","私は、少しずつ近づいている。","私には、続ける力がある。","私は、自分で決めて進む。","私は、今日も一歩進む。","私は、できると知っている。","私は、自分との約束を守る。","私は、何度でもやり直せる。","私は、なりたい自分になっていく。","私は、大事なことから始める。","私は、自分のペースで届く。","私は、挑戦する自分が好きだ。","私は、この一年をやりきる。","私の時間は、私のために使う。","私は、ここまで来た自分を信じる。","私は、迷っても前に進める。","私は、望む毎日を作っている。","私は、失敗からも受け取れる。","私には、叶える準備ができている。","私は、今日の自分を認める。","私は、小さな一歩を大切にする。","私は、本当にほしいものを選ぶ。","私は、助けを借りて遠くへ行く。","私は、始めることを怖がらない。","私は、昨日より少し強い。","私は、自分の道を歩いている。","私は、焦らずに積み上げる。","私は、決めたことを終わらせる。","私は、うれしい未来を選ぶ。","私は、もう始めている。","私は、必ずたどり着く。"];
+const WD="日月火水木金土";
 const PAL={night:["#050a1e","#12285f","#3d66b8","#8c7bd0"],morning:["#2b568f","#6295cf","#eeb0bb","#e9eef8"],day:["#0d4a9e","#2b7cd3","#9fd0f4","#eaf5fd"],evening:["#2a2365","#84407f","#e87468","#f3aca3"]};
 const palOf=h=>h<5||h>=20?"night":h<10?"morning":h<16?"day":"evening";
 const hex=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255);
@@ -28,9 +28,9 @@ float k=clamp(a*1.05+(.5-u.y)*.75,0.,1.);vec3 c=mix(c0,c1,smoothstep(.05,.62,k))
 float v=exp(-dot(p*vec2(.55,1.),p*vec2(.55,1.))*1.1);c=mix(c,mix(c0,c1,.45),v*.62);
 float d=length(p),R=mix(.44,.86,b);float inn=smoothstep(R,R-.42,d);float o=d-R;float ring=o<0.?exp(-o*o*95.):exp(-o*4.2);
 vec3 s=mix(c0*.72,c,.28);vec3 z=mix(s,c0*.62,inn);z+=(mix(c2,c3,.45))*ring*mix(.62,1.,b)*.95;z+=vec3(1.)*exp(-o*o*900.)*.16;
-c=mix(c,z,g);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+fract(t)*3.7)*43758.5453)-.5)*.05;gl_FragColor=vec4(c,1.);}`;
+float A=max(r.x/min(r.x,r.y),1.);float hz=max(length(vec2(p.x/A,p.y*.42))*A-R*.9,0.)/A;z+=mix(c2,c3,.3)*exp(-hz*2.3)*smoothstep(-.05,.35,o)*.3*b*(1.-smoothstep(.75,1.25,hz)*.6);c=mix(c,z,g);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+fract(t)*3.7)*43758.5453)-.5)*.05;gl_FragColor=vec4(c,1.);}`;
 const VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const GAP=6e5,wait=ms=>new Promise(r=>setTimeout(r,ms));
 function mount(el,o={}){el.classList.add("sk");el.innerHTML='<canvas aria-hidden="true"></canvas><div class="s" data-s="clock"><div class="t"></div><div class="d"></div></div><div class="s" data-s="bar"><div class="l"></div><div class="m"></div><div class="b">'+"<i></i>".repeat(12)+'</div></div><div class="s" data-s="say"></div>';
 const $=q=>el.querySelector(q),still=document.documentElement.hasAttribute("data-reduce-motion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
 const now=()=>{const n=new Date();if(o.at!=null){n.setHours(Math.floor(o.at),Math.round(o.at%1*60),0,0)}if(o.day)n.setMonth(o.day[0]-1,o.day[1]);return n};
@@ -41,17 +41,14 @@ const left=Math.max(0,Math.ceil((new Date(y+1,0,1)-n)/6e4));$(".l").textContent=
 [...el.querySelectorAll(".b i")].forEach((e,i)=>{const a=new Date(y,i,1),b=new Date(y,i+1,1),p=Math.max(0,Math.min(1,(n-a)/(b-a)));e.style.setProperty("--w",(p>0?Math.max(14,p*100):0)+"%")})}
 const say=async(html,cls)=>{const e=$('[data-s="say"]');if(e.classList.contains("on")){e.classList.remove("on");await wait(900)}e.innerHTML='<div class="'+cls+'">'+html+"</div>";e.offsetHeight;show("say")};
 const breathe=(to,sec)=>{brF=br;brT=to;brS=performance.now();brD=sec*1000};
-let token=0;
-async function ritual(){const my=++token,ok=()=>my===token;busy=true;glowTo=1;br=brF=brT=0;await say("ひと息、つきましょう","q");await wait(3600);
+let token=0,first=true,next=0;
+async function ritual(){const my=++token,ok=()=>my===token;busy=true;next=performance.now()+GAP;glowTo=1;br=brF=brT=0;if(first)await wait(500);first=false;
 for(let i=0;i<3&&ok();i++){await say("吸って","h");if(!ok())return;breathe(1,4);await wait(3700);if(!ok())return;await say("吐いて","h");if(!ok())return;breathe(0,6);await wait(5400)}
-if(!ok())return;glowTo=0;await say("今年、やりたいことを<br>思い浮かべてください","q");await wait(8000);if(!ok())return;await say("声に出して、唱えましょう","q");await wait(3800);if(!ok())return;
-const d=now().getDate()-1;await say(AF[d].replace("、","、<br>"),"q");await wait(10000);if(!ok())return;end()}
+if(!ok())return;glowTo=0;await say("今年、やりたいことを<br>思い浮かべてください","q");await wait(8000);if(!ok())return;await say("声に出して、唱えましょう","q");await wait(12000);if(!ok())return;end()}
 function end(){token++;busy=false;glowTo=0;breathe(0,1.5);show("clock");last=performance.now()}
-let last=performance.now(),lastSlot="";
-function tick(){text();if(busy||o.hold)return;const n=now(),slot=n.getHours()+":"+n.getMinutes();
-if(!o.demo&&n.getMinutes()%30===0&&slot!==lastSlot&&n.getSeconds()<20){lastSlot=slot;ritual();return}
-const e=(performance.now()-last)/1000;if(scene==="clock"&&e>(o.demo?6:40)){show("bar");last=performance.now();if(o.demo)turns++}else if(scene==="bar"&&e>(o.demo?6:20)){last=performance.now();if(o.demo&&turns%1===0)ritual();else show("clock")}}
-let turns=0;
+let last=performance.now();
+function tick(){text();if(busy||o.hold)return;if(performance.now()>=next){ritual();return}
+const e=(performance.now()-last)/1000;if(scene==="clock"&&e>(o.demo?6:40)){show("bar");last=performance.now()}else if(scene==="bar"&&e>(o.demo?6:20)){last=performance.now();show("clock")}}
 el.addEventListener("click",()=>{if(o.hold)return;busy?end():ritual()});
 const cv=$("canvas"),gl=cv.getContext("webgl",{antialias:false,preserveDrawingBuffer:!!o.hold});
 if(gl){const pr=gl.createProgram();[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(([k,s])=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(pr,x)});gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
@@ -59,9 +56,9 @@ const U=k=>gl.getUniformLocation(pr,k),u={r:U("r"),t:U("t"),b:U("b"),g:U("g"),c:
 const draw=ms=>{if(!still||!cur)requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),500);if(ms-pf<32)return;const dt=Math.min(.1,(ms-pf)/1000);pf=ms;const W=Math.round(cv.clientWidth*1.25),H=Math.round(cv.clientHeight*1.25);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}
 glow+=(glowTo-glow)*Math.min(1,dt*1.3);const k=Math.max(0,Math.min(1,(ms-brS)/brD));br=brF+(brT-brF)*(.5-.5*Math.cos(Math.PI*k));
 const tg=PAL[o.pal||palOf(now().getHours())].map(hex);cur=cur?cur.map((c,i)=>c.map((v,j)=>v+(tg[i][j]-v)*Math.min(1,dt*.5))):tg;
-gl.uniform2f(u.r,W,H);gl.uniform1f(u.t,still?20:t0+ms/1000);gl.uniform1f(u.b,o.hold==="breath"?.62:br);gl.uniform1f(u.g,o.hold==="breath"?1:glow);cur.forEach((c,i)=>gl.uniform3fv(u.c[i],c));gl.drawArrays(gl.TRIANGLES,0,3)};requestAnimationFrame(draw)}
-text();if(o.hold==="bar")show("bar");else if(o.hold==="breath")say("吸って","h");else if(o.hold==="say")say(AF[30].replace("、","、<br>"),"q");else show("clock");
+gl.uniform2f(u.r,W,H);gl.uniform1f(u.t,still?20:t0+ms/1000);gl.uniform1f(u.b,o.hold==="breath"?(o.b==null?.7:o.b):br);gl.uniform1f(u.g,o.hold==="breath"?1:glow);cur.forEach((c,i)=>gl.uniform3fv(u.c[i],c));gl.drawArrays(gl.TRIANGLES,0,3)};requestAnimationFrame(draw)}
+text();if(o.hold==="bar")show("bar");else if(o.hold==="breath")say("吸って","h");else if(o.hold)show("clock");else ritual();
 setInterval(tick,500);return{ritual,end}}
-return{mount,AF}})();
+return{mount}})();
 
 SKY.mount(document.getElementById("w"));</script></body></html>
